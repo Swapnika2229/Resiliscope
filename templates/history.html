@@ -1,0 +1,67 @@
+
+{% extends "base.html" %}
+
+{% block title %}Experiment History | ResiliScope{% endblock %}
+
+{% block content %}
+
+<header class="dashboard-header">
+    <div>
+        <h1>Experiment History</h1>
+        <p>Review previously executed resilience experiments.</p>
+    </div>
+</header>
+
+<section class="content-card">
+
+    <div class="section-heading">
+        <h3>Recorded Experiments</h3>
+        <span class="tag">History</span>
+    </div>
+
+    {% if experiments %}
+
+    <div class="table-responsive">
+        <table class="table table-dark table-hover">
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Experiment Name</th>
+                    <th>Fault Type</th>
+                    <th>Requests</th>
+                    <th>Success Rate</th>
+                    <th>Failure Rate</th>
+                    <th>Avg Response</th>
+                    <th>Date</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for experiment in experiments %}
+                <tr>
+                    <td>{{ experiment.id }}</td>
+                    <td>{{ experiment.experiment_name }}</td>
+                    <td>{{ experiment.fault_type }}</td>
+                    <td>{{ experiment.total_requests }}</td>
+                    <td>{{ experiment.success_rate }}%</td>
+                    <td>{{ experiment.failure_rate }}%</td>
+                    <td>{{ experiment.average_response_time }} ms</td>
+                    <td>{{ experiment.created_at }}</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+
+    {% else %}
+
+    <div class="setup-message">
+        <strong>No experiments recorded yet.</strong>
+        <p>Run your first experiment to see its results here.</p>
+    </div>
+
+    {% endif %}
+
+</section>
+
+{% endblock %}

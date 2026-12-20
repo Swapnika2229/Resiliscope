@@ -1,0 +1,166 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="page-header">
+    <h1>Experiment Results</h1>
+    <p>Performance analysis of your API resilience experiment.</p>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Experiment Completed</h2>
+    </div>
+
+    <div class="card-body">
+        <h2>{{ experiment_name }}</h2>
+        <p><strong>Target API:</strong> {{ target_url }}</p>
+
+        <div class="metrics-grid">
+
+            <div class="metric-card">
+                <h3>Total Requests</h3>
+                <div class="metric-value">{{ metrics.total_requests }}</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Success Rate</h3>
+                <div class="metric-value">{{ metrics.success_rate }}%</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Failure Rate</h3>
+                <div class="metric-value">{{ metrics.failure_rate }}%</div>
+            </div>
+
+            <div class="metric-card">
+                <h3>Average Response Time</h3>
+                <div class="metric-value">{{ metrics.average_response_time }} ms</div>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Circuit Breaker Analysis</h2>
+    </div>
+
+    <div class="card-body">
+
+        <p>
+            <strong>Final Circuit Breaker State:</strong>
+
+            {% if circuit_breaker_state == "OPEN" %}
+                <span class="status-badge danger">OPEN</span>
+            {% elif circuit_breaker_state == "HALF-OPEN" %}
+                <span class="status-badge warning">HALF-OPEN</span>
+            {% else %}
+                <span class="status-badge success">CLOSED</span>
+            {% endif %}
+        </p>
+
+        <p>
+            {% if circuit_breaker_state == "OPEN" %}
+                Repeated API failures triggered the circuit breaker.
+                Further requests are blocked to protect the system.
+            {% elif circuit_breaker_state == "HALF-OPEN" %}
+                The circuit breaker is checking whether the API has recovered.
+            {% else %}
+                The circuit breaker is closed and requests are allowed.
+            {% endif %}
+        </p>
+
+        <h3>State Transition History</h3>
+
+        <table>
+            <thead>
+                <tr>
+                    <th>State</th>
+                    <th>Time</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                {% for entry in circuit_breaker_history %}
+                <tr>
+                    <td><strong>{{ entry.state }}</strong></td>
+                    <td>
+                        {{ entry.readable_time }}
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+<div class="card">
+    <div class="card-header">
+        <h2>Detailed Metrics</h2>
+    </div>
+
+    <div class="card-body">
+
+        <table>
+            <thead>
+                <tr>
+                    <th>Analysis</th>
+                    <th>Value</th>
+                </tr>
+            </thead>
+
+            <tbody>
+                <tr>
+                    <td>Successful Requests</td>
+                    <td>{{ metrics.success_count }}</td>
+                </tr>
+
+                <tr>
+                    <td>Failed Requests</td>
+                    <td>{{ metrics.failure_count }}</td>
+                </tr>
+
+                <tr>
+                    <td>Minimum Response Time</td>
+                    <td>{{ metrics.min_response_time }} ms</td>
+                </tr>
+
+                <tr>
+                    <td>Maximum Response Time</td>
+                    <td>{{ metrics.max_response_time }} ms</td>
+                </tr>
+
+                <tr>
+                    <td>95th Percentile Response Time</td>
+                    <td>{{ metrics.p95_response_time }} ms</td>
+                </tr>
+
+                <tr>
+                    <td>Total Retries</td>
+                    <td>{{ metrics.total_retries }}</td>
+                </tr>
+            </tbody>
+        </table>
+
+    </div>
+</div>
+
+<div class="action-buttons">
+    <a href="/new-experiment" class="btn btn-primary">
+        Run New Experiment
+    </a>
+
+    <a href="/history" class="btn btn-secondary">
+        View Experiment History
+    </a>
+
+    <a href="/" class="btn btn-secondary">
+        Back to Dashboard
+    </a>
+</div>
+
+{% endblock %}

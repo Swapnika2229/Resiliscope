@@ -1,0 +1,74 @@
+
+{% extends "base.html" %}
+
+{% block title %}Dashboard | ResiliScope{% endblock %}
+
+{% block content %}
+
+<header class="dashboard-header">
+    <div>
+        <h1>API Resilience Dashboard</h1>
+        <p>Monitor, analyze, and evaluate REST API resilience.</p>
+    </div>
+
+    <div class="status-badge">
+        <span class="status-dot"></span>
+        System Ready
+    </div>
+</header>
+
+<section class="welcome-section">
+    <h2>Welcome to ResiliScope</h2>
+    <p>
+        A controlled API fault-injection and resilience evaluation platform
+        designed to analyze how REST services respond to simulated failures.
+    </p>
+</section>
+
+<section class="metrics-grid">
+
+    <div class="metric-card">
+        <p>Total Experiments</p>
+        <h2>--</h2>
+        <span>Experiment tracking</span>
+    </div>
+
+    <div class="metric-card">
+        <p>Success Rate</p>
+        <h2>--%</h2>
+        <span>Successful API requests</span>
+    </div>
+
+    <div class="metric-card">
+        <p>Failure Rate</p>
+        <h2>--%</h2>
+        <span>Failed API requests</span>
+    </div>
+
+    <div class="metric-card">
+        <p>Avg Response Time</p>
+        <h2>-- ms</h2>
+        <span>API performance</span>
+    </div>
+
+</section>
+
+<section class="content-card">
+    <div class="section-heading">
+        <h3>Resilience Evaluation</h3>
+        <span class="tag">Phase 1</span>
+    </div>
+
+    <p>
+        The dashboard interface is initialized. Upcoming modules will enable
+        controlled fault injection, retry mechanisms, circuit breaker
+        evaluation, and detailed performance analytics.
+    </p>
+
+    <div class="setup-message">
+        <strong>✓ Initial Setup Complete</strong>
+        <p>The ResiliScope dashboard is ready for further development.</p>
+    </div>
+</section>
+
+{% endblock %}
