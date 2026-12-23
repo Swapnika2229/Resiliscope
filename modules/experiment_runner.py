@@ -50,10 +50,11 @@ class ExperimentRunner:
 
                 retry_count = retry_handler.get_retry_count()
 
-                if response is not None and response.status_code < 500:
+                if response is not None and 200 <= response.status_code < 400:
                     success = True
                     circuit_breaker.record_success()
                 else:
+                    success = False
                     circuit_breaker.record_failure()
 
             except CircuitBreakerOpenError:

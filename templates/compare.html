@@ -1,0 +1,512 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4 compare-page">
+
+    <!-- Page Header -->
+    <div class="mb-4">
+        <span class="text-uppercase small fw-semibold compare-eyebrow">
+            RESILIENCE ANALYSIS
+        </span>
+        <h1 class="fw-bold mt-2">Experiment Comparison</h1>
+        <p class="compare-subtitle">
+            Compare two API resilience experiments side by side
+            and evaluate their performance under different fault conditions.
+        </p>
+    </div>
+
+    <!-- Experiment Selection -->
+    <div class="card compare-card shadow-sm mb-4">
+        <div class="card-body p-4">
+
+            <h4 class="fw-bold mb-3">Select Experiments</h4>
+
+            {% if experiments|length >= 2 %}
+
+            <form method="POST" action="{{ url_for('compare_experiments') }}">
+
+                <div class="row g-3">
+
+                    <div class="col-md-6">
+                        <label class="form-label compare-label">
+                            First Experiment
+                        </label>
+
+                        <select name="experiment_ids"
+                                class="form-select compare-select"
+                                required>
+                            <option value="">Select experiment</option>
+
+                            {% for experiment in experiments %}
+                            <option value="{{ experiment.id }}">
+                                #{{ experiment.id }} —
+                                {{ experiment.experiment_name }}
+                                ({{ experiment.fault_type|replace('_', ' ')|title }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="col-md-6">
+                        <label class="form-label compare-label">
+                            Second Experiment
+                        </label>
+
+                        <select name="experiment_ids"
+                                class="form-select compare-select"
+                                required>
+                            <option value="">Select experiment</option>
+
+                            {% for experiment in experiments %}
+                            <option value="{{ experiment.id }}">
+                                #{{ experiment.id }} —
+                                {{ experiment.experiment_name }}
+                                ({{ experiment.fault_type|replace('_', ' ')|title }})
+                            </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="btn btn-primary mt-4 px-4">
+                    <i class="bi bi-arrow-left-right me-2"></i>
+                    Compare Experiments
+                </button>
+
+            </form>
+
+            {% else %}
+
+            <div class="text-center py-4">
+                <h5 class="fw-bold">Not enough experiments</h5>
+                <p class="compare-subtitle">
+                    You need at least two saved experiments to compare.
+                </p>
+
+                <a href="{{ url_for('new_experiment') }}"
+                   class="btn btn-primary">
+                    Run New Experiment
+                </a>
+            </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+    <!-- Comparison Results -->
+    {% if selected_experiments and selected_experiments|length == 2 %}
+
+    <div class="card compare-card shadow-sm">
+
+        <div class="card-body p-4">
+
+            <div class="mb-4">
+                <span class="text-uppercase small fw-semibold compare-eyebrow">
+                    PERFORMANCE BREAKDOWN
+                </span>
+                <h4 class="fw-bold mt-2 mb-1">Comparison Results</h4>
+                <p class="compare-subtitle">
+                    Detailed metrics for both selected experiments.
+                </p>
+            </div>
+
+            <!-- Experiment Identity Cards -->
+            <div class="row g-3 mb-4">
+
+                {% for experiment in selected_experiments %}
+
+                <div class="col-md-6">
+                    <div class="compare-experiment-card">
+
+                        <div class="d-flex justify-content-between align-items-start gap-3">
+
+                            <div>
+                                <span class="compare-experiment-id">
+                                    EXPERIMENT #{{ experiment.id }}
+                                </span>
+
+                                <h5 class="fw-bold mt-2 mb-2">
+                                    {{ experiment.experiment_name }}
+                                </h5>
+                            </div>
+
+                            <span class="compare-fault-badge">
+                                {{ experiment.fault_type|replace('_', ' ')|title }}
+                            </span>
+
+                        </div>
+
+                        <div class="compare-experiment-meta">
+                            <span>
+                                <i class="bi bi-shield-check me-1"></i>
+                                Circuit Breaker:
+                            </span>
+
+                            <strong>
+                                {{ experiment.circuit_breaker_state|upper }}
+                            </strong>
+                        </div>
+
+                    </div>
+                </div>
+
+                {% endfor %}
+
+            </div>
+
+            <!-- Metrics Table -->
+            <div class="table-responsive compare-table-wrapper">
+
+                <table class="table align-middle compare-table">
+
+                    <thead>
+                        <tr>
+                            <th class="compare-metric-heading">METRIC</th>
+
+                            <th>
+                                <span class="compare-column-id">
+                                    #{{ selected_experiments[0].id }}
+                                </span>
+                                <div class="compare-column-name">
+                                    {{ selected_experiments[0].fault_type|replace('_', ' ')|title }}
+                                </div>
+                            </th>
+
+                            <th>
+                                <span class="compare-column-id">
+                                    #{{ selected_experiments[1].id }}
+                                </span>
+                                <div class="compare-column-name">
+                                    {{ selected_experiments[1].fault_type|replace('_', ' ')|title }}
+                                </div>
+                            </th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Experiment Name</td>
+                            <td>{{ selected_experiments[0].experiment_name }}</td>
+                            <td>{{ selected_experiments[1].experiment_name }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Fault Type</td>
+                            <td>{{ selected_experiments[0].fault_type|replace('_', ' ')|title }}</td>
+                            <td>{{ selected_experiments[1].fault_type|replace('_', ' ')|title }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Total Requests</td>
+                            <td>{{ selected_experiments[0].total_requests }}</td>
+                            <td>{{ selected_experiments[1].total_requests }}</td>
+                        </tr>
+
+                        <tr class="compare-highlight-row">
+                            <td>Success Rate</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].success_rate or 0) }}%
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].success_rate or 0) }}%
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Failure Rate</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].failure_rate or 0) }}%
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].failure_rate or 0) }}%
+                            </td>
+                        </tr>
+
+                        <tr class="compare-highlight-row">
+                            <td>Average Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].average_response_time or 0) }} ms
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].average_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Minimum Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].min_response_time or 0) }} ms
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].min_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Maximum Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].max_response_time or 0) }} ms
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].max_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>P95 Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[0].p95_response_time or 0) }} ms
+                            </td>
+                            <td>
+                                {{ "%.2f"|format(selected_experiments[1].p95_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Total Retries</td>
+                            <td>{{ selected_experiments[0].total_retries }}</td>
+                            <td>{{ selected_experiments[1].total_retries }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Circuit Breaker State</td>
+                            <td>
+                                {{ selected_experiments[0].circuit_breaker_state|upper }}
+                            </td>
+                            <td>
+                                {{ selected_experiments[1].circuit_breaker_state|upper }}
+                            </td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+</div>
+
+<style>
+.compare-page {
+    color: #f1f5f9;
+}
+
+.compare-eyebrow {
+    color: #5eead4;
+    letter-spacing: 2px;
+}
+
+.compare-subtitle {
+    color: #b8c5d6;
+}
+
+.compare-card {
+    background: #172438;
+    border: 1px solid #2a3b52;
+    border-radius: 14px;
+    color: #f1f5f9;
+}
+
+.compare-label {
+    color: #dbeafe;
+    font-weight: 600;
+}
+
+.compare-select {
+    background-color: #0f1b2d;
+    color: #f1f5f9;
+    border: 1px solid #3b506b;
+    min-height: 46px;
+}
+
+.compare-select option {
+    background: #172438;
+    color: #f1f5f9;
+}
+
+.compare-experiment-card {
+    background: #0f1b2d;
+    border: 1px solid #344861;
+    border-radius: 12px;
+    padding: 20px;
+    height: 100%;
+}
+
+.compare-experiment-id {
+    color: #5eead4;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 1.4px;
+}
+
+.compare-fault-badge {
+    background: rgba(20, 184, 166, 0.15);
+    color: #5eead4;
+    border: 1px solid rgba(94, 234, 212, 0.35);
+    padding: 6px 10px;
+    border-radius: 20px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.compare-experiment-meta {
+    border-top: 1px solid #344861;
+    margin-top: 16px;
+    padding-top: 12px;
+    color: #b8c5d6;
+    display: flex;
+    justify-content: space-between;
+    gap: 10px;
+    flex-wrap: wrap;
+}
+
+.compare-experiment-meta strong {
+    color: #5eead4;
+}
+
+.compare-table-wrapper {
+    border: 1px solid #344861;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.compare-table {
+    margin-bottom: 0;
+    color: #e2e8f0;
+    background: #111c2e;
+}
+
+.compare-table thead th {
+    background: #20334b;
+    color: #5eead4;
+    border-bottom: 1px solid #3b506b;
+    padding: 18px;
+    font-size: 0.85rem;
+    letter-spacing: 0.7px;
+    min-width: 180px;
+}
+
+.compare-table thead th:first-child {
+    min-width: 210px;
+}
+
+.compare-table tbody td {
+    background: #111c2e;
+    color: #e2e8f0;
+    border-color: #2a3b52;
+    padding: 15px 18px;
+    font-weight: 500;
+}
+
+.compare-table tbody td:first-child {
+    color: #cbd5e1;
+    font-weight: 600;
+}
+
+.compare-table tbody tr:hover td {
+    background: #1b2c42;
+    color: #ffffff;
+}
+
+.compare-highlight-row td {
+    background: #172b40 !important;
+    color: #5eead4 !important;
+    font-weight: 700 !important;
+}
+
+.compare-metric-heading {
+    color: #cbd5e1 !important;
+}
+
+.compare-column-id {
+    font-size: 0.8rem;
+    font-weight: 800;
+}
+
+.compare-column-name {
+    color: #e2e8f0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    margin-top: 5px;
+}
+
+@media (max-width: 768px) {
+    .compare-experiment-card {
+        padding: 15px;
+    }
+
+    .compare-table thead th,
+    .compare-table tbody td {
+        padding: 12px;
+        font-size: 0.85rem;
+    }
+}
+
+
+/* =========================================
+   COMPARE TABLE - HIGH VISIBILITY FIX
+   ========================================= */
+
+.compare-page .compare-table {
+    --bs-table-color: #f1f5f9;
+    --bs-table-bg: #111c2e;
+    --bs-table-border-color: #344861;
+    --bs-table-striped-color: #f1f5f9;
+    --bs-table-striped-bg: #172b40;
+    --bs-table-hover-color: #ffffff;
+    --bs-table-hover-bg: #263b55;
+
+    color: #f1f5f9 !important;
+    background-color: #111c2e !important;
+    opacity: 1 !important;
+}
+
+.compare-page .compare-table > tbody > tr > td {
+    color: #f1f5f9 !important;
+    background-color: #111c2e !important;
+    border-color: #344861 !important;
+    opacity: 1 !important;
+    font-weight: 500;
+}
+
+.compare-page .compare-table > tbody > tr > td:first-child {
+    color: #cbd5e1 !important;
+    font-weight: 700;
+}
+
+.compare-page .compare-table > tbody > tr.compare-highlight-row > td {
+    color: #5eead4 !important;
+    background-color: #20334b !important;
+    font-weight: 700 !important;
+}
+
+.compare-page .compare-table > tbody > tr:hover > td {
+    color: #ffffff !important;
+    background-color: #263b55 !important;
+}
+
+.compare-page .compare-table > thead > tr > th {
+    color: #5eead4 !important;
+    background-color: #20334b !important;
+    border-color: #344861 !important;
+    font-weight: 700;
+}
+
+.compare-page .compare-table > thead > tr > th:first-child {
+    color: #f1f5f9 !important;
+}
+
+</style>
+
+{% endblock %}

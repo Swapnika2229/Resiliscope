@@ -7,50 +7,200 @@
 
 <header class="dashboard-header">
     <div>
+        <span class="dashboard-eyebrow">EXPERIMENT MANAGEMENT</span>
         <h1>Experiment History</h1>
-        <p>Review previously executed resilience experiments.</p>
+        <p>Review, search, and analyze previously executed resilience experiments.</p>
     </div>
+
+    <a href="{{ url_for('new_experiment') }}" class="experiment-submit history-new-button">
+        + New Experiment
+    </a>
 </header>
 
-<section class="content-card">
+<section class="history-overview">
 
-    <div class="section-heading">
-        <h3>Recorded Experiments</h3>
+    <div class="history-overview-card">
+        <span class="history-overview-label">Total Experiments</span>
+        <h2>{{ experiments|length }}</h2>
+        <span class="history-overview-description">Recorded evaluations</span>
+    </div>
+
+    <div class="history-overview-card">
+        <span class="history-overview-label">Normal Tests</span>
+        <h2>{{ experiments|selectattr('fault_type', 'equalto', 'none')|list|length }}</h2>
+        <span class="history-overview-description">Without injected faults</span>
+    </div>
+
+    <div class="history-overview-card">
+        <span class="history-overview-label">Fault Tests</span>
+        <h2>{{ experiments|rejectattr('fault_type', 'equalto', 'none')|list|length }}</h2>
+        <span class="history-overview-description">With simulated faults</span>
+    </div>
+
+</section>
+
+<section class="content-card history-content-card">
+
+    <div class="section-heading history-section-heading">
+        <div>
+            <h3>Recorded Experiments</h3>
+            <p class="history-subtitle">Explore your stored API resilience test results.</p>
+        </div>
+
         <span class="tag">History</span>
+    </div>
+
+    <div class="history-toolbar">
+
+        <div class="history-search-wrapper">
+            <span class="history-search-icon">⌕</span>
+            <input
+                type="text"
+                id="experimentSearch"
+                class="history-search"
+                placeholder="Search experiment name..."
+            >
+        </div>
+
+        <select id="faultFilter" class="history-filter">
+            <option value="all">All Fault Types</option>
+            <option value="none">Normal</option>
+            <option value="delay">Delay</option>
+            <option value="server_error">Server Error</option>
+            <option value="random">Random</option>
+        </select>
+
     </div>
 
     {% if experiments %}
 
-    <div class="table-responsive">
-        <table class="table table-dark table-hover">
+    <div class="history-table-container">
+        <table class="history-table" id="experimentTable">
+
             <thead>
                 <tr>
                     <th>ID</th>
-                    <th>Experiment Name</th>
+                    <th>Experiment</th>
                     <th>Fault Type</th>
                     <th>Requests</th>
                     <th>Success Rate</th>
                     <th>Failure Rate</th>
                     <th>Avg Response</th>
                     <th>Date</th>
+                    <th>Actions</th>
                 </tr>
             </thead>
 
             <tbody>
+
                 {% for experiment in experiments %}
-                <tr>
-                    <td>{{ experiment.id }}</td>
-                    <td>{{ experiment.experiment_name }}</td>
-                    <td>{{ experiment.fault_type }}</td>
+
+                <tr
+                    class="experiment-row"
+                    data-name="{{ experiment.experiment_name|lower }}"
+                    data-fault="{{ experiment.fault_type|lower }}"
+                >
+
+                    <td>
+                        <span class="history-id">#{{ experiment.id }}</span>
+                    </td>
+
+                    <td>
+                        <div class="history-experiment-name">
+                            {{ experiment.experiment_name }}
+                        </div>
+                    </td>
+
+                    <td>
+                        <span class="fault-badge fault-{{ experiment.fault_type }}">
+                            {% if experiment.fault_type == 'none' %}
+                                Normal
+                            {% elif experiment.fault_type == 'delay' %}
+                                Delay
+                            {% elif experiment.fault_type == 'server_error' %}
+                                Server Error
+                            {% elif experiment.fault_type == 'random' %}
+                                Random
+                            {% else %}
+                                {{ experiment.fault_type }}
+                            {% endif %}
+                        </span>
+                    </td>
+
                     <td>{{ experiment.total_requests }}</td>
-                    <td>{{ experiment.success_rate }}%</td>
-                    <td>{{ experiment.failure_rate }}%</td>
-                    <td>{{ experiment.average_response_time }} ms</td>
-                    <td>{{ experiment.created_at }}</td>
+
+                    <td>
+                        <span class="success-value">
+                            {{ "%.2f"|format(experiment.success_rate or 0) }}%
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="failure-value">
+                            {{ "%.2f"|format(experiment.failure_rate or 0) }}%
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="response-time-value">
+                            {{ "%.2f"|format(experiment.average_response_time or 0) }} ms
+                        </span>
+                    </td>
+
+                    <td>
+                        <span class="history-date">
+                            {{ experiment.created_at }}
+                        </span>
+                    </td>
+
+                    <td>
+                        <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+
+                            <a
+                                href="{{ url_for('experiment_details', experiment_id=experiment.id) }}"
+                                class="tag"
+                                style="text-decoration: none;"
+                            >
+                                View
+                            </a>
+
+                            <a
+                                href="{{ url_for('export_experiment', experiment_id=experiment.id, export_format='csv') }}"
+                                class="tag"
+                                style="text-decoration: none;"
+                            >
+                                CSV
+                            </a>
+
+                            <a
+                                href="{{ url_for('export_experiment', experiment_id=experiment.id, export_format='json') }}"
+                                class="tag"
+                                style="text-decoration: none;"
+                            >
+                                JSON
+                            </a>
+
+                        </div>
+                    </td>
+
                 </tr>
+
                 {% endfor %}
+
             </tbody>
+
         </table>
+    </div>
+
+    <div class="history-table-footer">
+        <span id="historyResultCount">
+            Showing {{ experiments|length }} experiments
+        </span>
+    </div>
+
+    <div id="historyNoResults" class="history-no-results" style="display: none;">
+        <h3>No matching experiments found</h3>
+        <p>Try changing your search term or fault type filter.</p>
     </div>
 
     {% else %}
@@ -63,5 +213,53 @@
     {% endif %}
 
 </section>
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const searchInput = document.getElementById("experimentSearch");
+    const faultFilter = document.getElementById("faultFilter");
+    const rows = document.querySelectorAll(".experiment-row");
+    const resultCount = document.getElementById("historyResultCount");
+    const noResults = document.getElementById("historyNoResults");
+
+    function filterExperiments() {
+
+        const searchValue = searchInput.value.toLowerCase().trim();
+        const selectedFault = faultFilter.value;
+
+        let visibleCount = 0;
+
+        rows.forEach(function (row) {
+
+            const experimentName = row.dataset.name;
+            const faultType = row.dataset.fault;
+
+            const matchesSearch = experimentName.includes(searchValue);
+
+            const matchesFault =
+                selectedFault === "all" || faultType === selectedFault;
+
+            const shouldShow = matchesSearch && matchesFault;
+
+            row.style.display = shouldShow ? "" : "none";
+
+            if (shouldShow) {
+                visibleCount++;
+            }
+
+        });
+
+        resultCount.textContent =
+            "Showing " + visibleCount + " of " + rows.length + " experiments";
+
+        noResults.style.display = visibleCount === 0 ? "block" : "none";
+    }
+
+    searchInput.addEventListener("input", filterExperiments);
+    faultFilter.addEventListener("change", filterExperiments);
+
+});
+</script>
 
 {% endblock %}

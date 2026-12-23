@@ -1,0 +1,700 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4 analytics-page">
+
+    <!-- Page Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <span class="analytics-eyebrow">PERFORMANCE INSIGHTS</span>
+            <h1 class="fw-bold mt-2 mb-2">Analytics Dashboard</h1>
+            <p class="analytics-subtitle mb-0">
+                Analyze performance trends across your API resilience experiments.
+            </p>
+        </div>
+
+        <a href="{{ url_for('new_experiment') }}" class="btn btn-primary px-4">
+            + New Experiment
+        </a>
+    </div>
+
+    <!-- Summary Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-xl-3 col-md-6">
+            <div class="analytics-stat-card h-100">
+                <div class="analytics-stat-label">Total Experiments</div>
+                <div class="analytics-stat-value">
+                    {{ stats.get('total_experiments', 0) }}
+                </div>
+                <div class="analytics-stat-description">
+                    Saved resilience tests
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="analytics-stat-card h-100">
+                <div class="analytics-stat-label">Average Success Rate</div>
+                <div class="analytics-stat-value analytics-accent">
+                    {{ "%.2f"|format(stats.get('success_rate', 0)) }}%
+                </div>
+                <div class="analytics-stat-description">
+                    Requests completed successfully
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="analytics-stat-card h-100">
+                <div class="analytics-stat-label">Average Response Time</div>
+                <div class="analytics-stat-value">
+                    {{ "%.2f"|format(stats.get('average_response_time', 0)) }}
+                    <span class="analytics-unit">ms</span>
+                </div>
+                <div class="analytics-stat-description">
+                    Average API latency
+                </div>
+            </div>
+        </div>
+
+        <div class="col-xl-3 col-md-6">
+            <div class="analytics-stat-card h-100">
+                <div class="analytics-stat-label">Total Retries</div>
+                <div class="analytics-stat-value">
+                    {{ stats.get('total_retries', 0) }}
+                </div>
+                <div class="analytics-stat-description">
+                    Recovery attempts performed
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Success Rate and Response Time Charts -->
+    <div class="row g-4 mb-4">
+
+        <!-- Success Rate Chart -->
+        <div class="col-xl-6">
+            <div class="analytics-card h-100">
+
+                <div class="analytics-card-header">
+                    <div>
+                        <h4 class="fw-bold mb-1">Success Rate Analysis</h4>
+                        <p class="analytics-subtitle mb-0">
+                            Percentage of successful requests per experiment.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="analytics-chart-container">
+                    <canvas id="successRateChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+        <!-- Response Time Chart -->
+        <div class="col-xl-6">
+            <div class="analytics-card h-100">
+
+                <div class="analytics-card-header">
+                    <div>
+                        <h4 class="fw-bold mb-1">Response Time Analysis</h4>
+                        <p class="analytics-subtitle mb-0">
+                            Average API latency in milliseconds.
+                        </p>
+                    </div>
+                </div>
+
+                <div class="analytics-chart-container">
+                    <canvas id="responseTimeChart"></canvas>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Fault Distribution -->
+    <div class="analytics-card mb-4">
+
+        <div class="analytics-card-header">
+            <div>
+                <h4 class="fw-bold mb-1">Fault Type Distribution</h4>
+                <p class="analytics-subtitle mb-0">
+                    Breakdown of experiments by injected fault type.
+                </p>
+            </div>
+        </div>
+
+        <div class="analytics-doughnut-container">
+            <canvas id="faultChart"></canvas>
+        </div>
+
+    </div>
+
+    <!-- Analytics Data Table -->
+    <div class="analytics-card">
+
+        <div class="analytics-card-header">
+            <div>
+                <h4 class="fw-bold mb-1">Experiment Analytics</h4>
+                <p class="analytics-subtitle mb-0">
+                    Detailed performance metrics for saved experiments.
+                </p>
+            </div>
+        </div>
+
+        {% if analytics_data %}
+
+        <div class="table-responsive analytics-table-wrapper">
+
+            <table class="table align-middle analytics-table">
+
+                <thead>
+                    <tr>
+                        <th>Experiment</th>
+                        <th>Fault Type</th>
+                        <th>Success Rate</th>
+                        <th>Failure Rate</th>
+                        <th>Response Time</th>
+                        <th>Retries</th>
+                        <th>Breaker</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for experiment in analytics_data %}
+
+                    <tr>
+
+                        <td>
+                            <div class="analytics-experiment-name">
+                                {{ experiment.get('experiment_name', 'Untitled') }}
+                            </div>
+
+                            {% if experiment.get('id') %}
+                            <span class="analytics-experiment-id">
+                                EXPERIMENT #{{ experiment.get('id') }}
+                            </span>
+                            {% endif %}
+                        </td>
+
+                        <td>
+                            <span class="analytics-fault-badge">
+                                {{ experiment.get('fault_type', 'N/A')|replace('_', ' ')|title }}
+                            </span>
+                        </td>
+
+                        <td class="analytics-success-value">
+                            {{ "%.2f"|format(experiment.get('success_rate', 0)) }}%
+                        </td>
+
+                        <td class="analytics-failure-value">
+                            {{ "%.2f"|format(experiment.get('failure_rate', 0)) }}%
+                        </td>
+
+                        <td>
+                            <strong>
+                                {{ "%.2f"|format(experiment.get('average_response_time', 0)) }}
+                            </strong>
+                            <span class="analytics-unit">ms</span>
+                        </td>
+
+                        <td>
+                            {{ experiment.get('total_retries', 0) }}
+                        </td>
+
+                        <td>
+                            <span class="analytics-breaker-badge">
+                                {{ experiment.get('circuit_breaker_state', 'N/A')|upper }}
+                            </span>
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+        {% else %}
+
+        <div class="text-center py-5">
+            <h5 class="fw-bold">No analytics data available</h5>
+            <p class="analytics-subtitle">
+                Run some experiments to generate performance analytics.
+            </p>
+
+            <a href="{{ url_for('new_experiment') }}" class="btn btn-primary">
+                Run Your First Experiment
+            </a>
+        </div>
+
+        {% endif %}
+
+    </div>
+
+</div>
+
+<!-- Chart.js -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<script>
+    const analyticsData = {{ analytics_data | tojson }};
+
+    // Human-readable experiment labels with unique IDs
+    const experimentLabels = analyticsData.map((experiment, index) => {
+        const experimentId = experiment.id
+            ? `#${experiment.id}`
+            : `Experiment ${index + 1}`;
+
+        const faultType = (experiment.fault_type || "Unknown")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, char => char.toUpperCase());
+
+        return `${experimentId} - ${faultType}`;
+    });
+
+    const successRates = analyticsData.map(
+        experiment => Number(experiment.success_rate || 0)
+    );
+
+    const responseTimes = analyticsData.map(
+        experiment => Number(experiment.average_response_time || 0)
+    );
+
+    const faultTypes = analyticsData.map(
+        experiment => (experiment.fault_type || "Unknown")
+            .replace(/_/g, " ")
+            .replace(/\b\w/g, char => char.toUpperCase())
+    );
+
+    const faultCounts = {};
+
+    faultTypes.forEach(type => {
+        faultCounts[type] = (faultCounts[type] || 0) + 1;
+    });
+
+    // Shared Chart Styling
+    const chartTextColor = "#cbd5e1";
+    const chartGridColor = "rgba(148, 163, 184, 0.12)";
+
+    const commonOptions = {
+        responsive: true,
+        maintainAspectRatio: false,
+
+        interaction: {
+            mode: "nearest",
+            intersect: true
+        },
+
+        plugins: {
+            legend: {
+                display: false
+            },
+
+            tooltip: {
+                backgroundColor: "#0b1120",
+                titleColor: "#5eead4",
+                bodyColor: "#f1f5f9",
+                borderColor: "#344861",
+                borderWidth: 1,
+                padding: 12
+            }
+        },
+
+        scales: {
+            x: {
+                ticks: {
+                    color: chartTextColor,
+                    maxRotation: 45,
+                    minRotation: 30,
+                    autoSkip: true,
+                    maxTicksLimit: 12,
+                    font: {
+                        size: 11
+                    }
+                },
+
+                grid: {
+                    display: false
+                },
+
+                border: {
+                    color: chartGridColor
+                }
+            },
+
+            y: {
+                beginAtZero: true,
+
+                ticks: {
+                    color: chartTextColor
+                },
+
+                grid: {
+                    color: chartGridColor
+                },
+
+                border: {
+                    display: false
+                }
+            }
+        }
+    };
+
+    // Success Rate Chart
+    const successCanvas = document.getElementById("successRateChart");
+
+    if (successCanvas && analyticsData.length > 0) {
+
+        new Chart(successCanvas, {
+            type: "bar",
+
+            data: {
+                labels: experimentLabels,
+
+                datasets: [{
+                    label: "Success Rate (%)",
+                    data: successRates,
+
+                    backgroundColor: "rgba(20, 184, 166, 0.65)",
+                    borderColor: "#14b8a6",
+                    borderWidth: 1.5,
+
+                    borderRadius: 6,
+                    maxBarThickness: 42
+                }]
+            },
+
+            options: {
+                ...commonOptions,
+
+                scales: {
+                    ...commonOptions.scales,
+
+                    y: {
+                        ...commonOptions.scales.y,
+
+                        max: 100,
+
+                        title: {
+                            display: true,
+                            text: "Success Rate (%)",
+                            color: chartTextColor
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Response Time Chart
+    const responseCanvas = document.getElementById("responseTimeChart");
+
+    if (responseCanvas && analyticsData.length > 0) {
+
+        new Chart(responseCanvas, {
+            type: "line",
+
+            data: {
+                labels: experimentLabels,
+
+                datasets: [{
+                    label: "Average Response Time (ms)",
+                    data: responseTimes,
+
+                    borderColor: "#60a5fa",
+                    backgroundColor: "rgba(96, 165, 250, 0.12)",
+
+                    borderWidth: 2.5,
+                    pointRadius: 4,
+                    pointHoverRadius: 7,
+
+                    pointBackgroundColor: "#60a5fa",
+                    pointBorderColor: "#0f1b2d",
+
+                    fill: true,
+                    tension: 0.25
+                }]
+            },
+
+            options: {
+                ...commonOptions,
+
+                scales: {
+                    ...commonOptions.scales,
+
+                    y: {
+                        ...commonOptions.scales.y,
+
+                        title: {
+                            display: true,
+                            text: "Response Time (ms)",
+                            color: chartTextColor
+                        }
+                    }
+                }
+            }
+        });
+    }
+
+    // Fault Distribution Doughnut Chart
+    const faultCanvas = document.getElementById("faultChart");
+
+    if (faultCanvas && Object.keys(faultCounts).length > 0) {
+
+        new Chart(faultCanvas, {
+            type: "doughnut",
+
+            data: {
+                labels: Object.keys(faultCounts),
+
+                datasets: [{
+                    label: "Experiments",
+                    data: Object.values(faultCounts),
+
+                    backgroundColor: [
+                        "#14b8a6",
+                        "#60a5fa",
+                        "#f59e0b",
+                        "#f87171",
+                        "#a78bfa",
+                        "#34d399"
+                    ],
+
+                    borderColor: "#172438",
+                    borderWidth: 4,
+
+                    hoverOffset: 8
+                }]
+            },
+
+            options: {
+                responsive: true,
+                maintainAspectRatio: false,
+
+                cutout: "65%",
+
+                plugins: {
+                    legend: {
+                        position: "bottom",
+
+                        labels: {
+                            color: chartTextColor,
+                            padding: 20,
+                            usePointStyle: true,
+                            pointStyle: "circle",
+                            font: {
+                                size: 12
+                            }
+                        }
+                    },
+
+                    tooltip: {
+                        backgroundColor: "#0b1120",
+                        titleColor: "#5eead4",
+                        bodyColor: "#f1f5f9",
+                        borderColor: "#344861",
+                        borderWidth: 1,
+                        padding: 12
+                    }
+                }
+            }
+        });
+    }
+</script>
+
+<style>
+.analytics-page {
+    color: #f1f5f9;
+}
+
+.analytics-eyebrow {
+    color: #5eead4;
+    font-size: 0.78rem;
+    font-weight: 700;
+    letter-spacing: 2px;
+}
+
+.analytics-subtitle {
+    color: #b8c5d6;
+}
+
+.analytics-stat-card {
+    background: #172438;
+    border: 1px solid #2a3b52;
+    border-radius: 14px;
+    padding: 22px;
+    transition: transform 0.2s ease, border-color 0.2s ease;
+}
+
+.analytics-stat-card:hover {
+    transform: translateY(-3px);
+    border-color: #14b8a6;
+}
+
+.analytics-stat-label {
+    color: #cbd5e1;
+    font-size: 0.92rem;
+    font-weight: 600;
+}
+
+.analytics-stat-value {
+    color: #f8fafc;
+    font-size: 2rem;
+    font-weight: 800;
+    margin-top: 12px;
+    line-height: 1.3;
+}
+
+.analytics-accent {
+    color: #5eead4;
+}
+
+.analytics-unit {
+    color: #94a3b8;
+    font-size: 0.85rem;
+    font-weight: 500;
+}
+
+.analytics-stat-description {
+    color: #94a3b8;
+    font-size: 0.8rem;
+    margin-top: 10px;
+}
+
+.analytics-card {
+    background: #172438;
+    border: 1px solid #2a3b52;
+    border-radius: 14px;
+    padding: 24px;
+    color: #f1f5f9;
+}
+
+.analytics-card-header {
+    margin-bottom: 22px;
+}
+
+.analytics-chart-container {
+    position: relative;
+    height: 360px;
+    width: 100%;
+}
+
+.analytics-doughnut-container {
+    position: relative;
+    height: 340px;
+    max-width: 650px;
+    margin: 0 auto;
+}
+
+.analytics-table-wrapper {
+    border: 1px solid #344861;
+    border-radius: 10px;
+    overflow: hidden;
+}
+
+.analytics-table {
+    background: #111c2e;
+    color: #e2e8f0;
+    margin-bottom: 0;
+}
+
+.analytics-table thead th {
+    background: #20334b;
+    color: #5eead4;
+    border-bottom: 1px solid #3b506b;
+    padding: 16px;
+    font-size: 0.8rem;
+    font-weight: 700;
+    letter-spacing: 0.5px;
+    white-space: nowrap;
+}
+
+.analytics-table tbody td {
+    background: #111c2e;
+    color: #e2e8f0;
+    border-color: #2a3b52;
+    padding: 15px 16px;
+    font-size: 0.9rem;
+}
+
+.analytics-table tbody tr:hover td {
+    background: #1b2c42;
+    color: #ffffff;
+}
+
+.analytics-experiment-name {
+    color: #f1f5f9;
+    font-weight: 600;
+    min-width: 170px;
+}
+
+.analytics-experiment-id {
+    color: #5eead4;
+    display: block;
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 1px;
+    margin-top: 5px;
+}
+
+.analytics-fault-badge {
+    display: inline-block;
+    background: rgba(20, 184, 166, 0.15);
+    color: #5eead4;
+    border: 1px solid rgba(94, 234, 212, 0.3);
+    border-radius: 20px;
+    padding: 5px 10px;
+    font-size: 0.78rem;
+    font-weight: 600;
+    white-space: nowrap;
+}
+
+.analytics-success-value {
+    color: #5eead4 !important;
+    font-weight: 700;
+}
+
+.analytics-failure-value {
+    color: #fca5a5 !important;
+    font-weight: 700;
+}
+
+.analytics-breaker-badge {
+    display: inline-block;
+    background: #20334b;
+    color: #e2e8f0;
+    border: 1px solid #3b506b;
+    border-radius: 6px;
+    padding: 5px 9px;
+    font-size: 0.76rem;
+    font-weight: 700;
+}
+
+@media (max-width: 768px) {
+    .analytics-card {
+        padding: 18px;
+    }
+
+    .analytics-chart-container {
+        height: 300px;
+    }
+
+    .analytics-stat-value {
+        font-size: 1.7rem;
+    }
+}
+</style>
+
+{% endblock %}

@@ -8,71 +8,135 @@
     <p>Configure and execute a controlled API resilience test.</p>
 </div>
 
-<div class="content-card">
-    <h3>Experiment Configuration</h3>
+<div class="experiment-container">
 
-    <form action="/run-experiment" method="POST">
+    <div class="content-card experiment-card">
 
-        <div class="form-group">
-            <label for="experiment_name">Experiment Name</label>
-            <input type="text" id="experiment_name" name="experiment_name"
-                   placeholder="Enter experiment name" required>
+        <div class="experiment-card-header">
+            <div>
+                <h2>Experiment Configuration</h2>
+                <p>Define your API testing parameters and resilience settings.</p>
+            </div>
+            <div class="experiment-icon">⚙</div>
         </div>
 
-        <div class="form-group">
-            <label for="target_url">Target API URL</label>
-            <input type="url" id="target_url" name="target_url"
-                   value="http://127.0.0.1:5001/api/fault" required>
-            <small>Use only the local ResiliScope sample API.</small>
-        </div>
+        <form action="/run-experiment" method="POST">
 
-        <div class="form-group">
-            <label for="fault_type">Fault Type</label>
-            <select id="fault_type" name="fault_type" required>
-                <option value="none">No Fault</option>
-                <option value="delay">Artificial Delay</option>
-                <option value="server_error">Server Error (HTTP 500)</option>
-                <option value="random">Random Failure</option>
-            </select>
-        </div>
+            <div class="form-section">
+                <h3>
+                    <span class="section-number">01</span>
+                    API Test Configuration
+                </h3>
 
-        <div class="form-group">
-            <label for="total_requests">Number of Requests</label>
-            <input type="number" id="total_requests" name="total_requests"
-                   value="10" min="1" max="100" required>
-        </div>
+                <div class="form-grid">
 
-        <div class="form-group">
-            <label for="max_retries">Maximum Retries</label>
-            <input type="number" id="max_retries" name="max_retries"
-                   value="3" min="0" max="5" required>
-        </div>
+                    <div class="form-group full-width">
+                        <label for="experiment_name">Experiment Name</label>
+                        <input type="text"
+                               id="experiment_name"
+                               name="experiment_name"
+                               placeholder="e.g. Circuit Breaker Activation Test"
+                               required>
+                    </div>
 
-        <hr>
+                    <div class="form-group full-width">
+                        <label for="target_url">Target API URL</label>
+                        <input type="url"
+                               id="target_url"
+                               name="target_url"
+                               value="http://127.0.0.1:5001/api/fault"
+                               required>
+                        <small>Use only the local ResiliScope sample API.</small>
+                    </div>
 
-        <h3>Circuit Breaker Configuration</h3>
+                    <div class="form-group">
+                        <label for="fault_type">Fault Type</label>
+                        <select id="fault_type" name="fault_type" required>
+                            <option value="none">No Fault</option>
+                            <option value="delay">Artificial Delay</option>
+                            <option value="server_error">Server Error (HTTP 500)</option>
+                            <option value="random">Random Failure</option>
+                        </select>
+                    </div>
 
-        <div class="form-group">
-            <label for="failure_threshold">Failure Threshold</label>
-            <input type="number" id="failure_threshold"
-                   name="failure_threshold" value="3"
-                   min="1" max="20" required>
-            <small>Number of failures before opening the circuit.</small>
-        </div>
+                    <div class="form-group">
+                        <label for="total_requests">Number of Requests</label>
+                        <input type="number"
+                               id="total_requests"
+                               name="total_requests"
+                               value="10"
+                               min="1"
+                               max="100"
+                               required>
+                        <small>Maximum: 100 requests per experiment.</small>
+                    </div>
 
-        <div class="form-group">
-            <label for="recovery_timeout">Recovery Timeout (seconds)</label>
-            <input type="number" id="recovery_timeout"
-                   name="recovery_timeout" value="10"
-                   min="1" max="60" required>
-            <small>Time before attempting recovery.</small>
-        </div>
+                    <div class="form-group">
+                        <label for="max_retries">Maximum Retries</label>
+                        <input type="number"
+                               id="max_retries"
+                               name="max_retries"
+                               value="3"
+                               min="0"
+                               max="5"
+                               required>
+                        <small>Retry attempts for failed requests.</small>
+                    </div>
 
-        <button type="submit" class="btn-primary">
-            Run Experiment
-        </button>
+                </div>
+            </div>
 
-    </form>
+            <div class="form-section circuit-section">
+
+                <h3>
+                    <span class="section-number">02</span>
+                    Circuit Breaker Configuration
+                </h3>
+
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="failure_threshold">Failure Threshold</label>
+                        <input type="number"
+                               id="failure_threshold"
+                               name="failure_threshold"
+                               value="3"
+                               min="1"
+                               max="20"
+                               required>
+                        <small>Failures required before opening the circuit.</small>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="recovery_timeout">Recovery Timeout (seconds)</label>
+                        <input type="number"
+                               id="recovery_timeout"
+                               name="recovery_timeout"
+                               value="10"
+                               min="1"
+                               max="60"
+                               required>
+                        <small>Wait time before attempting recovery.</small>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="experiment-footer">
+                <div class="experiment-note">
+                    <span>ⓘ</span>
+                    Experiments run against your local sample API.
+                </div>
+
+                <button type="submit" class="btn-primary experiment-submit">
+                    <span>▶</span> Run Experiment
+                </button>
+            </div>
+
+        </form>
+
+    </div>
+
 </div>
 
 {% endblock %}

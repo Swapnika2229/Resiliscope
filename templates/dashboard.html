@@ -1,4 +1,3 @@
-
 {% extends "base.html" %}
 
 {% block title %}Dashboard | ResiliScope{% endblock %}
@@ -17,57 +16,275 @@
     </div>
 </header>
 
+<!-- Welcome Banner -->
 <section class="welcome-section">
-    <h2>Welcome to ResiliScope</h2>
-    <p>
-        A controlled API fault-injection and resilience evaluation platform
-        designed to analyze how REST services respond to simulated failures.
-    </p>
+    <div>
+        <span class="dashboard-eyebrow">API RESILIENCE PLATFORM</span>
+        <h2>Welcome to ResiliScope</h2>
+        <p>
+            A controlled API fault-injection and resilience evaluation platform
+            designed to analyze REST services under different failure conditions.
+        </p>
+    </div>
 </section>
 
-<section class="metrics-grid">
-
-    <div class="metric-card">
-        <p>Total Experiments</p>
-        <h2>--</h2>
-        <span>Experiment tracking</span>
+<!-- KPI Overview -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Performance Overview</h2>
+            <p>Summary of your API resilience experiments.</p>
+        </div>
+        <span class="tag">Analytics</span>
     </div>
 
-    <div class="metric-card">
-        <p>Success Rate</p>
-        <h2>--%</h2>
-        <span>Successful API requests</span>
-    </div>
+    <section class="metrics-grid">
 
-    <div class="metric-card">
-        <p>Failure Rate</p>
-        <h2>--%</h2>
-        <span>Failed API requests</span>
-    </div>
+        <div class="metric-card">
+            <div class="metric-top">
+                <p>Total Experiments</p>
+                <span class="metric-icon">▤</span>
+            </div>
+            <h2>{{ stats.total_experiments }}</h2>
+            <span>Experiments conducted</span>
+        </div>
 
-    <div class="metric-card">
-        <p>Avg Response Time</p>
-        <h2>-- ms</h2>
-        <span>API performance</span>
-    </div>
+        <div class="metric-card">
+            <div class="metric-top">
+                <p>Success Rate</p>
+                <span class="metric-icon">✓</span>
+            </div>
+            <h2>{{ "%.2f"|format(stats.success_rate) }}%</h2>
+            <span>Successful API requests</span>
+        </div>
 
+        <div class="metric-card">
+            <div class="metric-top">
+                <p>Failure Rate</p>
+                <span class="metric-icon">!</span>
+            </div>
+            <h2>{{ "%.2f"|format(stats.failure_rate) }}%</h2>
+            <span>Failed API requests</span>
+        </div>
+
+        <div class="metric-card">
+            <div class="metric-top">
+                <p>Avg Response Time</p>
+                <span class="metric-icon">◷</span>
+            </div>
+            <h2>{{ "%.2f"|format(stats.average_response_time) }} ms</h2>
+            <span>Average API latency</span>
+        </div>
+
+    </section>
 </section>
 
-<section class="content-card">
+<!-- Quick Access -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Quick Access</h2>
+            <p>Explore your experiments and advanced analysis tools.</p>
+        </div>
+        <span class="tag">Platform Tools</span>
+    </div>
+
+    <div class="resilience-components-grid">
+
+        <a href="{{ url_for('analytics') }}"
+           class="resilience-component-card quick-access-card">
+
+            <div class="component-icon">▥</div>
+            <div class="component-status">ANALYTICS</div>
+
+            <h3>Experiment Analytics</h3>
+
+            <p>
+                Visualize performance trends, response times,
+                success rates, and fault distribution.
+            </p>
+
+            <span class="quick-access-link">
+                View Analytics →
+            </span>
+        </a>
+
+        <a href="{{ url_for('compare_experiments') }}"
+           class="resilience-component-card quick-access-card">
+
+            <div class="component-icon">⇄</div>
+            <div class="component-status">COMPARISON</div>
+
+            <h3>Compare Experiments</h3>
+
+            <p>
+                Compare multiple API resilience experiments
+                and evaluate their performance metrics.
+            </p>
+
+            <span class="quick-access-link">
+                Compare Results →
+            </span>
+        </a>
+
+        <a href="{{ url_for('history') }}"
+           class="resilience-component-card quick-access-card">
+
+            <div class="component-icon">◷</div>
+            <div class="component-status">HISTORY</div>
+
+            <h3>Experiment History</h3>
+
+            <p>
+                Browse previous experiments, inspect detailed results,
+                and export experiment reports.
+            </p>
+
+            <span class="quick-access-link">
+                View History →
+            </span>
+        </a>
+
+    </div>
+</section>
+
+<!-- Platform Status -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Resilience Components</h2>
+            <p>Core mechanisms available in the platform.</p>
+        </div>
+        <span class="tag">Core Modules</span>
+    </div>
+
+    <div class="resilience-components-grid">
+
+        <div class="resilience-component-card">
+            <div class="component-icon">↻</div>
+            <div class="component-status">IMPLEMENTED</div>
+            <h3>Retry Mechanism</h3>
+            <p>
+                Automatically retries failed API requests based on
+                the configured retry limit.
+            </p>
+        </div>
+
+        <div class="resilience-component-card">
+            <div class="component-icon">⚡</div>
+            <div class="component-status">IMPLEMENTED</div>
+            <h3>Circuit Breaker</h3>
+            <p>
+                Detects repeated failures and temporarily blocks
+                requests to an unhealthy service.
+            </p>
+        </div>
+
+        <div class="resilience-component-card">
+            <div class="component-icon">⚙</div>
+            <div class="component-status">IMPLEMENTED</div>
+            <h3>Fault Injection</h3>
+            <p>
+                Simulates delays, server errors, and random faults
+                to evaluate API behavior.
+            </p>
+        </div>
+
+        <div class="resilience-component-card">
+            <div class="component-icon">▥</div>
+            <div class="component-status">IMPLEMENTED</div>
+            <h3>Metrics Collection</h3>
+            <p>
+                Measures request outcomes, response times,
+                retries, and circuit breaker states.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+<!-- Testing Capabilities -->
+<section class="dashboard-section">
+    <div class="dashboard-section-heading">
+        <div>
+            <h2>Testing Capabilities</h2>
+            <p>Evaluate API behavior under different scenarios.</p>
+        </div>
+    </div>
+
+    <div class="testing-capabilities-grid">
+
+        <div class="testing-capability">
+            <span class="capability-number">01</span>
+            <div>
+                <h3>Normal API Testing</h3>
+                <p>Evaluate API behavior without injected faults.</p>
+            </div>
+        </div>
+
+        <div class="testing-capability">
+            <span class="capability-number">02</span>
+            <div>
+                <h3>Delay Simulation</h3>
+                <p>Analyze response behavior under artificial latency.</p>
+            </div>
+        </div>
+
+        <div class="testing-capability">
+            <span class="capability-number">03</span>
+            <div>
+                <h3>Server Error Testing</h3>
+                <p>Observe resilience mechanisms during server failures.</p>
+            </div>
+        </div>
+
+        <div class="testing-capability">
+            <span class="capability-number">04</span>
+            <div>
+                <h3>Random Fault Testing</h3>
+                <p>Evaluate API behavior under unpredictable fault conditions.</p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+<!-- Project Information -->
+<section class="content-card dashboard-information-card">
     <div class="section-heading">
-        <h3>Resilience Evaluation</h3>
-        <span class="tag">Phase 1</span>
+        <h3>Platform Information</h3>
+        <span class="tag">ResiliScope</span>
     </div>
 
-    <p>
-        The dashboard interface is initialized. Upcoming modules will enable
-        controlled fault injection, retry mechanisms, circuit breaker
-        evaluation, and detailed performance analytics.
-    </p>
+    <div class="platform-information-grid">
+        <div>
+            <span class="information-label">Platform Type</span>
+            <strong>API Resilience Evaluation</strong>
+        </div>
+
+        <div>
+            <span class="information-label">Architecture</span>
+            <strong>Flask Web Application</strong>
+        </div>
+
+        <div>
+            <span class="information-label">Testing Approach</span>
+            <strong>Controlled Fault Injection</strong>
+        </div>
+
+        <div>
+            <span class="information-label">Data Storage</span>
+            <strong>SQLite Experiment History</strong>
+        </div>
+    </div>
 
     <div class="setup-message">
-        <strong>✓ Initial Setup Complete</strong>
-        <p>The ResiliScope dashboard is ready for further development.</p>
+        <strong>✓ Core Setup Complete</strong>
+        <p>
+            ResiliScope's core testing mechanisms, experiment analytics,
+            comparison tools, and live API integration are being developed
+            incrementally.
+        </p>
     </div>
 </section>
 

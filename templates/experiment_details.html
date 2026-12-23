@@ -1,0 +1,230 @@
+
+{% extends "base.html" %}
+
+{% block content %}
+
+<div class="container-fluid py-4">
+
+    <!-- Header -->
+    <div class="d-flex justify-content-between align-items-center flex-wrap mb-4">
+
+        <div>
+            <h1 class="fw-bold">Experiment Details</h1>
+            <p class="text-secondary">
+                Detailed performance report for a saved resilience experiment.
+            </p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <a href="{{ url_for('export_experiment', experiment_id=experiment.id, export_format='csv') }}"
+               class="btn btn-outline-primary">
+                Export CSV
+            </a>
+
+            <a href="{{ url_for('export_experiment', experiment_id=experiment.id, export_format='json') }}"
+               class="btn btn-outline-primary">
+                Export JSON
+            </a>
+
+            <a href="{{ url_for('history') }}" class="btn btn-secondary">
+                Back to History
+            </a>
+        </div>
+
+    </div>
+
+    <!-- Experiment Information -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-3">
+                {{ experiment.experiment_name }}
+            </h4>
+
+            <div class="row g-3">
+
+                <div class="col-md-4">
+                    <p class="text-secondary mb-1">Experiment ID</p>
+                    <h5>#{{ experiment.id }}</h5>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="text-secondary mb-1">Fault Type</p>
+                    <h5>{{ experiment.fault_type }}</h5>
+                </div>
+
+                <div class="col-md-4">
+                    <p class="text-secondary mb-1">Created At</p>
+                    <h5>{{ experiment.created_at }}</h5>
+                </div>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Metrics Cards -->
+    <div class="row g-3 mb-4">
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Total Requests</p>
+                    <h2 class="fw-bold">
+                        {{ experiment.total_requests }}
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Success Rate</p>
+                    <h2 class="fw-bold">
+                        {{ "%.2f"|format(experiment.success_rate or 0) }}%
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Failure Rate</p>
+                    <h2 class="fw-bold">
+                        {{ "%.2f"|format(experiment.failure_rate or 0) }}%
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-3">
+            <div class="card shadow-sm h-100">
+                <div class="card-body">
+                    <p class="text-secondary mb-1">Average Response Time</p>
+                    <h2 class="fw-bold">
+                        {{ "%.2f"|format(experiment.average_response_time or 0) }}
+                        <small class="fs-6">ms</small>
+                    </h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- Response Time Metrics -->
+    <div class="card shadow-sm mb-4">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-3">Response Time Analysis</h4>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        <tr>
+                            <td>Minimum Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(experiment.min_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Maximum Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(experiment.max_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>P95 Response Time</td>
+                            <td>
+                                {{ "%.2f"|format(experiment.p95_response_time or 0) }} ms
+                            </td>
+                        </tr>
+
+                        <tr>
+                            <td>Total Retries</td>
+                            <td>{{ experiment.total_retries }}</td>
+                        </tr>
+
+                        <tr>
+                            <td>Circuit Breaker State</td>
+                            <td>{{ experiment.circuit_breaker_state }}</td>
+                        </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- Detailed Metrics -->
+    <div class="card shadow-sm">
+
+        <div class="card-body">
+
+            <h4 class="fw-bold mb-3">Detailed Metrics Data</h4>
+
+            {% if metrics %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Metric</th>
+                            <th>Value</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for key, value in metrics.items() %}
+
+                        <tr>
+                            <td>{{ key.replace('_', ' ').title() }}</td>
+                            <td>{{ value }}</td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+            <p class="text-secondary">
+                No additional detailed metrics are available.
+            </p>
+
+            {% endif %}
+
+        </div>
+
+    </div>
+
+</div>
+
+{% endblock %}
